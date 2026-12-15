@@ -1,0 +1,6 @@
+{
+  "name": "VISITOR AI",
+  "description": "دستیار هوشمند فروش B2B، مدیریت مشتریان بالقوه، کشف بازار و کمپین پیامکی",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

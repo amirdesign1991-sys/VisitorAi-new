@@ -1,0 +1,133 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile and active workspace pointer",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 200 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "defaultWorkspaceId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "defaultWorkspaceId", "createdAt", "updatedAt"]
+    },
+    "Workspace": {
+      "title": "Workspace",
+      "description": "Organization sales workspace containing business settings and subscription plan",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "plan": { "type": "number" },
+        "product": { "type": "object" },
+        "market": { "type": "string", "maxLength": 12000 },
+        "tpl": { "type": "string", "maxLength": 800 },
+        "usage": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "plan", "createdAt", "updatedAt"]
+    },
+    "WorkspaceMember": {
+      "title": "WorkspaceMember",
+      "description": "Member role assignment within a sales workspace",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 200 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["owner", "sales"] },
+        "inviteId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "createdAt"]
+    },
+    "WorkspaceInvite": {
+      "title": "WorkspaceInvite",
+      "description": "Email-verified invitation to join a sales workspace as a team member",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "workspaceName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "role": { "type": "string", "enum": ["sales"] },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "workspaceName", "email", "role", "createdBy", "createdAt"]
+    },
+    "Lead": {
+      "title": "Lead",
+      "description": "B2B lead and deal pipeline record",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "kind": { "type": "string", "enum": ["company", "gov", "shop", "person"] },
+        "industry": { "type": "string", "maxLength": 100 },
+        "city": { "type": "string", "maxLength": 60 },
+        "contact": { "type": "string", "maxLength": 80 },
+        "family": { "type": "string", "maxLength": 80 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "telegram": { "type": "string", "maxLength": 80 },
+        "instagram": { "type": "string", "maxLength": 80 },
+        "need": { "type": "string", "maxLength": 1500 },
+        "size": { "type": "string", "enum": ["small", "mid", "large"] },
+        "stage": { "type": "string", "enum": ["new", "contacted", "talk", "won", "lost"] },
+        "follow": { "type": "string", "maxLength": 20 },
+        "amount": { "type": "number" },
+        "end": { "type": "string", "maxLength": 20 },
+        "optout": { "type": "boolean" },
+        "sentAt": { "type": "string", "maxLength": 20 },
+        "notes": { "type": "array" },
+        "ai": { "type": "object" },
+        "reply": { "type": "string", "maxLength": 4000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "ownerId", "name", "size", "stage", "amount", "optout", "notes", "createdAt", "updatedAt"]
+    },
+    "SuppressPhone": {
+      "title": "SuppressPhone",
+      "description": "Opted-out phone number record to block future campaign sends",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "phone": { "type": "string", "minLength": 5, "maxLength": 30 },
+        "reason": { "type": "string", "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "phone", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and workspace pointer"
+    },
+    "/workspaces/{workspaceId}": {
+      "schema": { "$ref": "#/entities/Workspace" },
+      "description": "Sales workspace configuration and AI usage quota"
+    },
+    "/workspaces/{workspaceId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/WorkspaceMember" },
+      "description": "Team member roles for workspace access"
+    },
+    "/workspaces/{workspaceId}/leads/{leadId}": {
+      "schema": { "$ref": "#/entities/Lead" },
+      "description": "Customer leads, notes, and AI recommendations"
+    },
+    "/workspaces/{workspaceId}/suppress/{phoneKey}": {
+      "schema": { "$ref": "#/entities/SuppressPhone" },
+      "description": "Do-not-contact suppression list per workspace"
+    },
+    "/invites/{inviteId}": {
+      "schema": { "$ref": "#/entities/WorkspaceInvite" },
+      "description": "Email-scoped team invitations for workspace onboarding"
+    }
+  }
+}

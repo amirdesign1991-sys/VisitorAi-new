@@ -1,0 +1,36 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    color-scheme: light;
+    font-family: "Vazirmatn", Tahoma, sans-serif;
+  }
+
+  :root.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    margin: 0;
+    background-color: #f4f6f8;
+    color: #121a23;
+    font-family: "Vazirmatn", Tahoma, sans-serif;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :root.dark body {
+    background-color: #0d1117;
+    color: #eef2f6;
+  }
+}
+
+.font-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-code {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
